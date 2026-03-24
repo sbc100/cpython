@@ -690,6 +690,42 @@ class Test_TextTestResult(unittest.TestCase):
                          f"testSkip ({classname}.testSkip) ... skipped 'skip'\n"
                          f'testSkip ({classname}.testSkip) ... FAIL\n')
 
+    def testLongOutputSubTestExpectedFailure(self):
+        classname = f'{__name__}.{self.Test.__qualname__}'
+        stream = BufferedWriter()
+        stream = unittest.runner._WritelnDecorator(stream)
+        result = unittest.TextTestResult(stream, True, 2)
+        test = self.Test('testSuccess')
+        subtest = unittest.case._SubTest(test, 'skip', {'a': 1})
+
+        result.startTest(test)
+        result.addSkip(subtest, 'skip')
+        result.addExpectedFailure(test, (None, None, None))
+
+        out = stream.getvalue()
+        self.assertEqual(out,
+                         f'testSuccess ({classname}.testSuccess) ... \n'
+                         f'  testSuccess ({classname}.testSuccess) [skip] (a=1) ... skipped \'skip\'\n'
+                         f'testSuccess ({classname}.testSuccess) ... expected failure\n')
+
+    def testLongOutputSubTestUnexpectedSuccess(self):
+        classname = f'{__name__}.{self.Test.__qualname__}'
+        stream = BufferedWriter()
+        stream = unittest.runner._WritelnDecorator(stream)
+        result = unittest.TextTestResult(stream, True, 2)
+        test = self.Test('testSuccess')
+        subtest = unittest.case._SubTest(test, 'skip', {'a': 1})
+
+        result.startTest(test)
+        result.addSkip(subtest, 'skip')
+        result.addUnexpectedSuccess(test)
+
+        out = stream.getvalue()
+        self.assertEqual(out,
+                         f'testSuccess ({classname}.testSuccess) ... \n'
+                         f'  testSuccess ({classname}.testSuccess) [skip] (a=1) ... skipped \'skip\'\n'
+                         f'testSuccess ({classname}.testSuccess) ... unexpected success\n')
+
 
 classDict = dict(unittest.TestResult.__dict__)
 for m in ('addSkip', 'addExpectedFailure', 'addUnexpectedSuccess',

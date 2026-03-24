@@ -133,8 +133,7 @@ class TextTestResult(result.TestResult):
         super(TextTestResult, self).addExpectedFailure(test, err)
         t = self._theme
         if self.showAll:
-            self.stream.writeln(f"{t.warn}expected failure{t.reset}")
-            self.stream.flush()
+            self._write_status(test, f"{t.warn}expected failure{t.reset}")
         elif self.dots:
             self.stream.write(f"{t.warn}x{t.reset}")
             self.stream.flush()
@@ -143,8 +142,7 @@ class TextTestResult(result.TestResult):
         super(TextTestResult, self).addUnexpectedSuccess(test)
         t = self._theme
         if self.showAll:
-            self.stream.writeln(f"{t.fail}unexpected success{t.reset}")
-            self.stream.flush()
+            self._write_status(test, f"{t.fail}unexpected success{t.reset}")
         elif self.dots:
             self.stream.write(f"{t.fail}u{t.reset}")
             self.stream.flush()
